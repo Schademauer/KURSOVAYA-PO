@@ -26,13 +26,13 @@ namespace CoffeeKurs.PL.ViewModels
             _productService = productService;
             TitleText = cartItem.Product.Name;
 
-            // 1. Получаем ингредиенты из БД
+
             var dbIngredients = _productService.GetIngredientsForProduct(cartItem.Product.ProductId);
 
-            // 2. Заполняем коллекцию
+
             foreach (var dbItem in dbIngredients)
             {
-                // Ищем, есть ли уже этот ингредиент в корзине
+
                 var existing = cartItem.Ingredients.FirstOrDefault(x => x.Ingredient?.IngredientId == dbItem.IngredientId);
 
                 Ingredients.Add(new IngredientItem
@@ -78,7 +78,7 @@ namespace CoffeeKurs.PL.ViewModels
                 }
             }
 
-            _cartItem.NotifyIngredientsChanged();   // ← важно
+            _cartItem.NotifyIngredientsChanged();
 
             var window = Application.Current.Windows
                 .OfType<Window>()

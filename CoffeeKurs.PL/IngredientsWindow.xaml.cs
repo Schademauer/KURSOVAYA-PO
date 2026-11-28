@@ -12,9 +12,7 @@ using System.Windows.Shapes;
 
 namespace CoffeeKurs.PL
 {
-    /// <summary>
-    /// Логика взаимодействия для IngredientsWindow.xaml
-    /// </summary>
+
     public partial class IngredientsWindow : Window
     {
         public IngredientsWindow()

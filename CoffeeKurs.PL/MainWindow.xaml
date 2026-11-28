@@ -65,7 +65,7 @@
     </Window.Resources>
 
     <Grid>
-        <!-- ================= 0. ВХОД ================= -->
+        <!-- ВХОД -->
         <Grid x:Name="LoginView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -103,7 +103,7 @@
             </Border>
         </Grid>
 
-        <!-- ================= 1. МЕНЮ ================= -->
+        <!--МЕНЮ-->
         <Grid x:Name="MenuView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -224,13 +224,27 @@
                 </ItemsControl>
             </ScrollViewer>
 
+            <!-- Кнопка перейти в корзину  -->
             <Border Grid.Row="2" Background="White" Padding="28,18" BorderBrush="#EDE0D4" BorderThickness="0,1,0,0">
-                <Button Content="🛒  Перейти в корзину" Style="{StaticResource PrimaryButton}"
-                        HorizontalAlignment="Right" MinWidth="240" Command="{Binding ShowCartViewCommand}"/>
+                <Button Content="🛒  Перейти в корзину"
+            HorizontalAlignment="Right"
+            MinWidth="240"
+            Command="{Binding ShowCartViewCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanUseCart}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
             </Border>
         </Grid>
 
-        <!-- ================= 2. КОРЗИНА ================= -->
+        <!-- КОРЗИНА -->
         <Grid x:Name="CartView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -324,7 +338,7 @@
             </Border>
         </Grid>
 
-        <!-- ================= 3. ОПЛАТА ================= -->
+        <!--ОПЛАТА-->
         <Grid x:Name="PaymentView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -417,7 +431,7 @@
             </Grid>
         </Grid>
 
-        <!-- ================= 4. ПАНЕЛЬ АДМИНИСТРАТОРА ================= -->
+        <!--ПАНЕЛЬ АДМИНИСТРАТОРА-->
         <Grid x:Name="AdminView">
             <Grid.Style>
                 <Style TargetType="Grid">

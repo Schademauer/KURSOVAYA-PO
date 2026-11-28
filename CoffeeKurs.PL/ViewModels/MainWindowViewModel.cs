@@ -16,21 +16,20 @@ namespace CoffeeKurs.PL.ViewModels
         private readonly AuthService _authService = new();
         private readonly CartService _cartService = new();
 
-        // Делегат для открытия окна ингредиентов (вызывается из MainWindow.xaml.cs)
+
         public Action<CartItem>? OpenIngredientsWindow { get; set; }
 
-        // --- Управление экранами (Навигация) ---
-        private string _currentView = "Menu"; // СТАРТОВЫЙ ЭКРАН - МЕНЮ
+
+        private string _currentView = "Menu"; 
         public string CurrentView
         {
             get => _currentView;
             set => SetProperty(ref _currentView, value);
         }
 
-        // --- Данные для Меню ---
+
         public ObservableCollection<ProductDto> Products { get; } = new();
 
-        // --- Данные для Корзины ---
         public ObservableCollection<CartItem> Cart => _cartService.Cart;
 
         public string CartTotalText => $"Итого: {_cartService.GetCartTotal():0} ₽";
@@ -44,7 +43,7 @@ namespace CoffeeKurs.PL.ViewModels
             set => SetProperty(ref _commentInput, value);
         }
 
-        // --- Данные для Авторизации ---
+
         private string _loginInput = string.Empty;
         public string LoginInput
         {
@@ -68,13 +67,19 @@ namespace CoffeeKurs.PL.ViewModels
                 SetProperty(ref _currentUser, value);
                 OnPropertyChanged(nameof(UserDisplayName));
                 OnPropertyChanged(nameof(LoginButtonText));
+                OnPropertyChanged(nameof(IsAdmin));
+                OnPropertyChanged(nameof(CanUseCart));
             }
         }
 
         public string UserDisplayName => CurrentUser != null ? CurrentUser.DisplayName : "Гость";
         public string LoginButtonText => CurrentUser != null ? "Выйти" : "Войти";
 
-        // --- Команды ---
+        public bool IsAdmin => CurrentUser?.IsAdmin == true;
+
+        public bool CanUseCart => CurrentUser != null && !CurrentUser.IsAdmin;
+
+
         public RelayCommand ShowLoginViewCommand { get; }
         public RelayCommand ShowMenuViewCommand { get; }
         public RelayCommand ShowCartViewCommand { get; }
@@ -91,10 +96,10 @@ namespace CoffeeKurs.PL.ViewModels
 
         public MainWindowViewModel()
         {
-            // 1. Сразу загружаем товары при запуске (для гостя)
+
             LoadProducts();
 
-            // 2. Настраиваем команды навигации
+  
             ShowLoginViewCommand = new RelayCommand(_ => CurrentView = "Login");
             ShowMenuViewCommand = new RelayCommand(_ => { LoadProducts(); CurrentView = "Menu"; });
             ShowCartViewCommand = new RelayCommand(_ => CurrentView = "Cart");
@@ -108,10 +113,10 @@ namespace CoffeeKurs.PL.ViewModels
                 MessageBox.Show("Вы вышли из аккаунта.");
             });
 
-            // 3. Логин
+ 
             LoginCommand = new RelayCommand(_ => DoLogin());
 
-            // 4. Действия с корзиной
+
             AddToCartCommand = new RelayCommand(param => AddToCart(param as ProductDto));
             RemoveFromCartCommand = new RelayCommand(param => { _cartService.RemoveFromCart(param as CartItem); RefreshCart(); });
             IncreaseQuantityCommand = new RelayCommand(param => { if (param is CartItem item) { item.Quantity++; RefreshCart(); } });
@@ -137,17 +142,17 @@ namespace CoffeeKurs.PL.ViewModels
                     RefreshCart();
                 }
             });
-            // 5. Ингредиенты
+
             EditIngredientsCommand = new RelayCommand(param => { if (param is CartItem item) OpenIngredientsWindow?.Invoke(item); });
 
-            // 6. Оплата
+
             PayCommand = new RelayCommand(_ => Pay());
         }
 
-        // --- Методы ---
+
         public void RefreshUIAfterIngredientsChanged()
         {
-            // Уведомляем каждый элемент корзины, что ингредиенты изменились
+
             foreach (var item in Cart)
                 item.NotifyIngredientsChanged();
 
@@ -159,11 +164,20 @@ namespace CoffeeKurs.PL.ViewModels
             try
             {
                 Products.Clear();
-                bool isGuest = CurrentUser == null;
-                foreach (var p in _productService.GetAllAvailableProducts(isGuest))
+
+
+                bool canBuy = CurrentUser != null && !CurrentUser.IsAdmin;
+
+                foreach (var p in _productService.GetAllAvailableProducts(isGuest: CurrentUser == null))
+                {
+                    p.CanBuy = canBuy;
                     Products.Add(p);
+                }
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка загрузки товаров: " + ex.Message); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message);
+            }
         }
 
         private void AddToCart(ProductDto? product)
@@ -171,10 +185,10 @@ namespace CoffeeKurs.PL.ViewModels
             if (product == null) return;
 
             _cartService.AddToCart(product);
-            product.CanBuy = false;          // теперь сработает уведомление
+            product.CanBuy = false;          
             RefreshCart();
         }
-        // Метод, который вызывается после закрытия окна ингредиентов
+
         private void DoLogin()
         {
             if (string.IsNullOrWhiteSpace(LoginInput) || string.IsNullOrWhiteSpace(PasswordInput))
@@ -210,7 +224,7 @@ namespace CoffeeKurs.PL.ViewModels
                 _cartService.ClearCart();
                 CommentInput = "";
                 RefreshCart();
-                LoadProducts(); // Сбрасываем кнопки "В корзине"
+                LoadProducts(); 
                 CurrentView = "Menu";
             }
             catch (Exception ex)

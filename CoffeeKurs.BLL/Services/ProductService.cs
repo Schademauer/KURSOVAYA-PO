@@ -6,7 +6,7 @@ namespace CoffeeKurs.BLL.Services
 {
     public class ProductService
     {
-        //для отображения меню
+
         public List<ProductDto> GetAllAvailableProducts(bool isGuest)
         {
             using var context = new AppDbContext();

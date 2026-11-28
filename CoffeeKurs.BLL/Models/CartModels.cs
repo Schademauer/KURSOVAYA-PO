@@ -56,7 +56,6 @@ namespace CoffeeKurs.BLL.Models
             }
         }
 
-        // Вызывать после изменения списка ингредиентов
         public void NotifyIngredientsChanged()
         {
             OnPropertyChanged(nameof(UnitPrice));

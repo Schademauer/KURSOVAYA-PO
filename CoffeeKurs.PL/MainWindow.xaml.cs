@@ -24,7 +24,6 @@ namespace CoffeeKurs.PL
 
                     window.ShowDialog();
 
-                    // После закрытия окна обновляем UI
                     vm.RefreshUIAfterIngredientsChanged();
                 };
             }
