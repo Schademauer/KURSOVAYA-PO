@@ -65,7 +65,7 @@
     </Window.Resources>
 
     <Grid>
-        <!-- ВХОД -->
+        <!-- ================= 0. ВХОД ================= -->
         <Grid x:Name="LoginView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -103,7 +103,7 @@
             </Border>
         </Grid>
 
-        <!--МЕНЮ-->
+        <!-- ================= 1. МЕНЮ ================= -->
         <Grid x:Name="MenuView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -142,8 +142,25 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding UserDisplayName}" Foreground="#EDE0D4"
-                                   FontSize="14" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <!-- Кликабельное имя пользователя -->
+                        <Button Content="{Binding UserDisplayName}"
+                                Background="Transparent"
+                                Foreground="#EDE0D4"
+                                BorderThickness="0"
+                                FontSize="14"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                Margin="0,0,16,0"
+                                Command="{Binding ShowProfileCommand}"
+                                ToolTip="Мой профиль">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <TextBlock Text="{TemplateBinding Content}"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               FontSize="{TemplateBinding FontSize}"/>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
 
                         <Button Content="{Binding LoginButtonText}" Background="#C17F59" Foreground="White"
                                 BorderThickness="0" Padding="18,9" Cursor="Hand" FontSize="13">
@@ -224,12 +241,12 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- Кнопка перейти в корзину  -->
+            <!-- Кнопка "Перейти в корзину" -->
             <Border Grid.Row="2" Background="White" Padding="28,18" BorderBrush="#EDE0D4" BorderThickness="0,1,0,0">
                 <Button Content="🛒  Перейти в корзину"
-            HorizontalAlignment="Right"
-            MinWidth="240"
-            Command="{Binding ShowCartViewCommand}">
+                        HorizontalAlignment="Right"
+                        MinWidth="240"
+                        Command="{Binding ShowCartViewCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -244,7 +261,7 @@
             </Border>
         </Grid>
 
-        <!-- КОРЗИНА -->
+        <!-- ================= 2. КОРЗИНА ================= -->
         <Grid x:Name="CartView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -331,14 +348,14 @@
                 <Grid>
                     <TextBlock Text="{Binding CartTotalText}" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" Foreground="#4A3728"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Отменить заказ" Style="{StaticResource SecondaryButton}" Margin="0,0,16,0" Command="{Binding ShowMenuViewCommand}"/>
+                        <Button Content="Отменить заказ" Style="{StaticResource SecondaryButton}" Margin="0,0,16,0" Command="{Binding CancelOrderCommand}"/>
                         <Button Content="Оплатить заказ" Style="{StaticResource PrimaryButton}" MinWidth="200" Command="{Binding ShowPaymentViewCommand}"/>
                     </StackPanel>
                 </Grid>
             </Border>
         </Grid>
 
-        <!--ОПЛАТА-->
+        <!-- ================= 3. ОПЛАТА ================= -->
         <Grid x:Name="PaymentView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -406,6 +423,7 @@
                         <TextBlock Text="Coffee House на Арбате" FontSize="17" FontWeight="SemiBold"
                                    Foreground="#4A3728" Margin="0,0,0,24"/>
 
+                        <!-- Сумма заказа -->
                         <Border Background="#F8F1E9" CornerRadius="10" Padding="18" Margin="0,0,0,10">
                             <Grid>
                                 <TextBlock Text="Сумма заказа" FontSize="16" Foreground="#4A3728" VerticalAlignment="Center"/>
@@ -414,6 +432,24 @@
                             </Grid>
                         </Border>
 
+                        <!-- Блок бонусов -->
+                        <Border Background="#F8F1E9" CornerRadius="10" Padding="18" Margin="0,0,0,10">
+                            <StackPanel>
+                                <CheckBox Content="Использовать бонусы"
+                                          IsChecked="{Binding UseBonuses}"
+                                          FontSize="15"
+                                          Foreground="#4A3728"
+                                          Margin="0,0,0,10"/>
+
+                                <TextBlock Text="{Binding AvailableBonusesText}"
+                                           FontSize="14" Foreground="#8B7355" Margin="0,0,0,4"/>
+
+                                <TextBlock Text="{Binding BonusToUseText}"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="#C17F59"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- К оплате -->
                         <Border Background="#EDE0D4" CornerRadius="10" Padding="18" Margin="0,0,0,24">
                             <Grid>
                                 <TextBlock Text="К оплате" FontSize="16" Foreground="#4A3728" VerticalAlignment="Center"/>
@@ -431,7 +467,7 @@
             </Grid>
         </Grid>
 
-        <!--ПАНЕЛЬ АДМИНИСТРАТОРА-->
+        <!-- ================= 4. ПАНЕЛЬ АДМИНИСТРАТОРА ================= -->
         <Grid x:Name="AdminView">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -447,29 +483,251 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            <!-- Шапка -->
             <Border Grid.Row="0" Background="#4A3728" Padding="28,18">
                 <Grid>
-                    <TextBlock Text="Панель администратора" Foreground="White" FontSize="24" FontWeight="SemiBold"
+                    <TextBlock Text="Панель администратора — Управление меню"
+                               Foreground="White" FontSize="22" FontWeight="SemiBold"
                                HorizontalAlignment="Center"/>
-                    <Button Content="Выйти" HorizontalAlignment="Right" Background="Transparent" Foreground="#EDE0D4"
-                            BorderThickness="0" FontSize="15" Cursor="Hand" Command="{Binding LogoutCommand}"/>
+                    <Button Content="Выйти" HorizontalAlignment="Right"
+                            Background="Transparent" Foreground="#EDE0D4"
+                            BorderThickness="0" FontSize="15" Cursor="Hand"
+                            Command="{Binding LogoutCommand}"/>
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="🛠️" FontSize="64" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                <TextBlock Text="Добро пожаловать в панель управления" FontSize="22" FontWeight="SemiBold"
-                           Foreground="#4A3728" HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                <TextBlock Text="Здесь вы можете формировать отчёты" FontSize="15" Foreground="#8B7355"
-                           HorizontalAlignment="Center" Margin="0,0,0,40"/>
+            <!-- Основное содержимое -->
+            <Grid Grid.Row="1" Margin="25">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*"/>
+                    <ColumnDefinition Width="25"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                <Button Content="📊  Сформировать отчёт по продажам" Style="{StaticResource PrimaryButton}"
-                        Width="360" Height="55" FontSize="16"/>
-                <Button Content="Вернуться в меню" Style="{StaticResource SecondaryButton}"
-                        Width="360" Margin="0,16,0,0" Command="{Binding ShowMenuViewCommand}"/>
-            </StackPanel>
+                <!-- ===== ЛЕВАЯ ЧАСТЬ: Управление меню ===== -->
+                <DockPanel Grid.Column="0">
+                    <TextBlock DockPanel.Dock="Top" Text="Управление меню"
+                               FontSize="18" FontWeight="SemiBold"
+                               Foreground="#4A3728" Margin="0,0,0,12"/>
+
+                    <DataGrid ItemsSource="{Binding AdminProducts}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="1"
+                              BorderBrush="#EDE0D4"
+                              FontSize="13"
+                              RowBackground="White"
+                              AlternatingRowBackground="#F8F1E9"
+                              SelectionMode="Single">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding ProductId}" Width="50"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="160"/>
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:0} ₽}" Width="80"/>
+                            <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Доступен" Binding="{Binding CanBuy}" Width="80"/>
+
+                            <DataGridTemplateColumn Header="Действия" Width="260">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Изменить" Margin="0,0,5,0" Padding="7,3" FontSize="12"
+                                                    Command="{Binding DataContext.EditProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <Button Content="Доступность" Margin="0,0,5,0" Padding="7,3" FontSize="12"
+                                                    Command="{Binding DataContext.ToggleAvailabilityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <Button Content="Удалить" Padding="7,3" FontSize="12"
+                                                    Background="#C17F59" Foreground="White"
+                                                    Command="{Binding DataContext.DeleteProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+
+                <!-- ===== ПРАВАЯ ЧАСТЬ: Отчёт ===== -->
+                <DockPanel Grid.Column="2">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="Отчёт по продажам" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="#4A3728" Margin="0,0,0,12"/>
+
+                        <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"
+                                BorderBrush="#EDE0D4" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ReportTotalRevenueText}" FontSize="16"
+                                           FontWeight="SemiBold" Foreground="#C17F59"/>
+                                <TextBlock Text="{Binding ReportOrdersCountText}" FontSize="14"
+                                           Foreground="#4A3728" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button Content="Обновить отчёт" Style="{StaticResource SecondaryButton}"
+                                    Margin="0,0,10,0" Command="{Binding LoadReportCommand}"/>
+                            <Button Content="Экспорт в Excel" Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding ExportReportCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <DataGrid ItemsSource="{Binding ReportProducts}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="1"
+                              BorderBrush="#EDE0D4"
+                              FontSize="13">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Продукт" Binding="{Binding ProductName}" Width="*"/>
+                            <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="70"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:0} ₽}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Grid>
+
+            <!-- Нижняя панель -->
+            <Border Grid.Row="2" Background="White" Padding="25,15" BorderBrush="#EDE0D4" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="+ Добавить продукт" Style="{StaticResource PrimaryButton}"
+                            Margin="0,0,12,0" Width="180"
+                            Command="{Binding AddProductCommand}"/>
+                    <Button Content="Обновить список" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding LoadAdminProductsCommand}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================= 5. ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ================= -->
+        <Grid x:Name="ProfileView">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CurrentView}" Value="Profile">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка -->
+            <Border Grid.Row="0" Background="#4A3728" Padding="28,18">
+                <Grid>
+                    <Button Content="← Назад" HorizontalAlignment="Left"
+                            Background="Transparent" Foreground="#EDE0D4"
+                            BorderThickness="0" FontSize="15" Cursor="Hand"
+                            Command="{Binding ShowMenuViewCommand}"/>
+
+                    <TextBlock Text="Мой профиль" Foreground="White" FontSize="24"
+                               FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="40,30">
+                <StackPanel>
+                    <!-- Информация о пользователе -->
+                    <Border Background="White" CornerRadius="14" Padding="28" Margin="0,0,0,30">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08"/>
+                        </Border.Effect>
+
+                        <StackPanel>
+                            <TextBlock Text="Личные данные" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="#4A3728" Margin="0,0,0,20"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="ФИО:"
+                                           Foreground="#8B7355" Margin="0,0,0,12"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                           Text="{Binding ProfileFullName}"
+                                           FontWeight="SemiBold" Foreground="#4A3728"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Логин:"
+                                           Foreground="#8B7355" Margin="0,0,0,12"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1"
+                                           Text="{Binding ProfileLogin}"
+                                           Foreground="#4A3728"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Бонусные баллы:"
+                                           Foreground="#8B7355" Margin="0,0,0,12"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1"
+                                           Text="{Binding ProfileBonusPoints}"
+                                           FontWeight="SemiBold" Foreground="#C17F59"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- История заказов -->
+                    <TextBlock Text="История заказов" FontSize="18" FontWeight="SemiBold"
+                               Foreground="#4A3728" Margin="0,0,0,16"/>
+
+                    <Border Background="White" CornerRadius="14" Padding="0">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08"/>
+                        </Border.Effect>
+
+                        <DataGrid ItemsSource="{Binding OrderHistory}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  BorderThickness="0"
+                                  RowBackground="White"
+                                  AlternatingRowBackground="#F8F1E9"
+                                  FontSize="14"
+                                  MinHeight="200">
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№ заказа"
+                                                    Binding="{Binding OrderId}"
+                                                    Width="100"/>
+                                <DataGridTextColumn Header="Дата и время"
+                                                    Binding="{Binding DateText}"
+                                                    Width="160"/>
+                                <DataGridTextColumn Header="Сумма"
+                                                    Binding="{Binding FinalAmount, StringFormat={}{0:0} ₽}"
+                                                    Width="120"/>
+                                <DataGridTextColumn Header="Статус"
+                                                    Binding="{Binding StatusName}"
+                                                    Width="120"/>
+                                <DataGridTextColumn Header="Комментарий"
+                                                    Binding="{Binding Comment}"
+                                                    Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </Window>

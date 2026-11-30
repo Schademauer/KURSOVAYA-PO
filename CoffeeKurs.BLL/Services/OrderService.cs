@@ -6,6 +6,53 @@ namespace CoffeeKurs.BLL.Services
 {
     public class OrderService
     {
+        public List<OrderHistoryDto> GetOrdersByUser(int userId)
+        {
+            using var context = new AppDbContext();
+
+            return context.Orders
+                .Where(o => o.ClientId == userId)
+                .OrderByDescending(o => o.CreatedDate)
+                .ThenByDescending(o => o.CreatedTime)
+                .Select(o => new OrderHistoryDto
+                {
+                    OrderId = o.OrderId,
+                    CreatedDate = o.CreatedDate,
+                    CreatedTime = o.CreatedTime,
+                    FinalAmount = o.FinalAmount,
+                    Comment = o.Comment ?? "",
+                    StatusName = o.StatusId == 1 ? "Оформлен" : "В обработке" // можно расширить позже
+                })
+                .ToList();
+        }
+        public SalesReportDto GetSalesReport()
+        {
+            using var context = new AppDbContext();
+
+            var orders = context.Orders.ToList();
+            var orderProducts = context.OrderProducts
+                .Include(op => op.Product)
+                .ToList();
+
+            var report = new SalesReportDto
+            {
+                OrdersCount = orders.Count,
+                TotalRevenue = orders.Sum(o => o.FinalAmount)
+            };
+
+            report.Products = orderProducts
+                .GroupBy(op => op.Product?.Name ?? "Неизвестный продукт")
+                .Select(g => new ProductSalesDto
+                {
+                    ProductName = g.Key,
+                    QuantitySold = g.Sum(x => x.Quantity),
+                    TotalSum = g.Sum(x => x.Price * x.Quantity)
+                })
+                .OrderByDescending(x => x.TotalSum)
+                .ToList();
+
+            return report;
+        }
         public int CreateOrder(List<CartItem> cart, string comment, UserDto? currentUser, int bonusPointsToUse)
         {
             if (cart == null || cart.Count == 0)
@@ -16,7 +63,8 @@ namespace CoffeeKurs.BLL.Services
 
             try
             {
-                var totalAmount = cart.Sum(c => c.TotalPrice);
+                decimal totalAmount = cart.Sum(c => c.TotalPrice);
+                totalAmount = Math.Round(totalAmount, 2);
                 int actualBonusUsed = 0;
                 User? dbUser = null;
 
@@ -30,8 +78,9 @@ namespace CoffeeKurs.BLL.Services
                     }
                 }
 
-                var finalAmount = totalAmount - actualBonusUsed;
+                decimal finalAmount = totalAmount - actualBonusUsed;
                 if (finalAmount < 0) finalAmount = 0;
+                finalAmount = Math.Round(finalAmount, 2);
 
                 var order = new Order
                 {
@@ -56,7 +105,7 @@ namespace CoffeeKurs.BLL.Services
                         OrderId = order.OrderId,
                         ProductId = item.Product.ProductId,
                         Quantity = item.Quantity,
-                        Price = item.UnitPrice
+                        Price = Math.Round(item.UnitPrice, 2)
                     };
 
                     context.OrderProducts.Add(orderProduct);

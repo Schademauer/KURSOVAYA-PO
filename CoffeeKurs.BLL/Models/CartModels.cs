@@ -40,8 +40,10 @@ namespace CoffeeKurs.BLL.Models
 
         public List<SelectedIngredient> Ingredients { get; set; } = new();
 
-        public decimal UnitPrice => Product.Price + Ingredients.Sum(i => i.Total);
-        public decimal TotalPrice => UnitPrice * Quantity;
+        public decimal UnitPrice => Math.Round(
+    Product.Price + Ingredients.Sum(i => i.Total), 2);
+
+        public decimal TotalPrice => Math.Round(UnitPrice * Quantity, 2);
 
         public string IngredientsText
         {

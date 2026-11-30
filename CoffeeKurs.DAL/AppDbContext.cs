@@ -97,6 +97,31 @@ namespace CoffeeKurs.DAL
             modelBuilder.Entity<OrderItemIngredient>().Property(oii => oii.PriceAtPurchase).HasColumnName("price_at_purchase");
             modelBuilder.Entity<OrderItemIngredient>().Property(oii => oii.Quantity).HasColumnName("quantity");
 
+            // ===== Точность для денежных полей =====
+            modelBuilder.Entity<Product>()
+                .Property(p => p.Price)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<Ingredient>()
+                .Property(i => i.Price)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<Order>()
+                .Property(o => o.TotalAmount)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<Order>()
+                .Property(o => o.FinalAmount)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<OrderProduct>()
+                .Property(op => op.Price)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<OrderItemIngredient>()
+                .Property(oii => oii.PriceAtPurchase)
+                .HasPrecision(12, 2);
+
 
             //Заказ -> Позиции заказа (Один ко многим)
             modelBuilder.Entity<OrderProduct>()
