@@ -89,5 +89,6 @@ namespace CoffeeKurs.BLL.Models
                 OnPropertyChanged();
             }
         }
+        public string ImagePath { get; set; } = string.Empty;
     }
 }
