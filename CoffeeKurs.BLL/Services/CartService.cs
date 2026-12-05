@@ -6,7 +6,7 @@ namespace CoffeeKurs.BLL.Services
     public class CartService
     {
         public ObservableCollection<CartItem> Cart { get; } = new();
-
+        //-------------------------------------
         public void AddToCart(ProductDto product, List<SelectedIngredient>? ingredients = null)
         {
             Cart.Add(new CartItem
@@ -16,7 +16,7 @@ namespace CoffeeKurs.BLL.Services
                 Ingredients = ingredients ?? new List<SelectedIngredient>()
             });
         }
-
+        //-------------------------------
         public void RemoveFromCart(CartItem item) => Cart.Remove(item);
         public void ClearCart() => Cart.Clear();
         public decimal GetCartTotal() => Cart.Sum(c => c.TotalPrice);

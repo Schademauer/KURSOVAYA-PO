@@ -21,7 +21,7 @@ namespace CoffeeKurs.BLL.Services
                     CreatedTime = o.CreatedTime,
                     FinalAmount = o.FinalAmount,
                     Comment = o.Comment ?? "",
-                    StatusName = o.StatusId == 1 ? "Оформлен" : "В обработке" // можно расширить позже
+                    StatusName = o.StatusId == 1 ? "Оформлен" : "В обработке" 
                 })
                 .ToList();
         }

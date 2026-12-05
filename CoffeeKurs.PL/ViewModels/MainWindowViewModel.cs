@@ -84,7 +84,7 @@ namespace CoffeeKurs.PL.ViewModels
         public string CartTotalText => $"Итого: {_cartService.GetCartTotal():0} ₽";
         public string PaymentTotalText => $"{_cartService.GetCartTotal():0} ₽";
 
-        // Правильный FinalPaymentText (учитывает бонусы)
+     
         public string FinalPaymentText
         {
             get
@@ -200,7 +200,7 @@ namespace CoffeeKurs.PL.ViewModels
             });
 
             LoginCommand = new RelayCommand(_ => DoLogin());
-
+            //------------------------------------
             AddToCartCommand = new RelayCommand(param => AddToCart(param as ProductDto));
             RemoveFromCartCommand = new RelayCommand(param =>
             {
@@ -210,7 +210,7 @@ namespace CoffeeKurs.PL.ViewModels
                     RefreshCart();
                 }
             });
-
+            //-------------------------------
             IncreaseQuantityCommand = new RelayCommand(param =>
             {
                 if (param is CartItem item)
@@ -364,7 +364,7 @@ namespace CoffeeKurs.PL.ViewModels
             if (window.ShowDialog() == true)
             {
                 LoadAdminProducts();
-                LoadProducts();     // обновляем меню клиентов
+                LoadProducts();     // j,yjdktybt меню клиентов
             }
         }
         public void LoadAdminProducts()
@@ -418,7 +418,7 @@ namespace CoffeeKurs.PL.ViewModels
                 MessageBox.Show("Ошибка загрузки товаров: " + ex.Message);
             }
         }
-
+        //-----------------------------------------------
         private void AddToCart(ProductDto? product)
         {
             if (product == null) return;
@@ -426,7 +426,7 @@ namespace CoffeeKurs.PL.ViewModels
             product.CanBuy = false;
             RefreshCart();
         }
-
+        //------------------------------
         private void DoLogin()
         {
             if (string.IsNullOrWhiteSpace(LoginInput) || string.IsNullOrWhiteSpace(PasswordInput))

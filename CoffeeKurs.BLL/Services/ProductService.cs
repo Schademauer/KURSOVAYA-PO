@@ -20,7 +20,8 @@ namespace CoffeeKurs.BLL.Services
                     Name = p.Name,
                     Price = p.Price,
                     Description = p.Description,
-                    CanBuy = !isGuest
+                    CanBuy = !isGuest,
+                    ImagePath = $"Images/{p.ProductId}.jpg"
                 })
                 .ToList();
         }

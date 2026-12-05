@@ -95,7 +95,6 @@ namespace CoffeeKurs.PL.ViewModels
 
                 IsSaved = true;
 
-                // Закрываем окно
                 foreach (Window window in Application.Current.Windows)
                 {
                     if (window.DataContext == this)
