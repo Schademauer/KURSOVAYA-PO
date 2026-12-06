@@ -6,7 +6,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
-
+using System.Windows.Data;
 namespace CoffeeKurs.PL.ViewModels
 {
     public class MainWindowViewModel : ViewModelBase
@@ -162,6 +162,7 @@ namespace CoffeeKurs.PL.ViewModels
         public RelayCommand EditIngredientsCommand { get; }
         public RelayCommand PayCommand { get; }
         public RelayCommand CancelOrderCommand { get; }
+        public RelayCommand ResetOrdersSortCommand { get; }
         // Для админки
         public ObservableCollection<ProductDto> AdminProducts { get; } = new();
 
@@ -171,6 +172,9 @@ namespace CoffeeKurs.PL.ViewModels
 
         public RelayCommand AddProductCommand { get; }
         public RelayCommand EditProductCommand { get; }
+        public ObservableCollection<AdminOrderDto> AdminOrders { get; } = new();
+        public RelayCommand LoadAdminOrdersCommand { get; }
+        public RelayCommand AdvanceOrderStatusCommand { get; }
 
         public MainWindowViewModel()
         {
@@ -183,6 +187,7 @@ namespace CoffeeKurs.PL.ViewModels
             {
                 if (CanUseCart) CurrentView = "Cart";
             });
+            LoadAdminOrdersCommand = new RelayCommand(_ => LoadAdminOrders());
             ShowPaymentViewCommand = new RelayCommand(_ =>
             {
                 if (!CanUseCart) return;
@@ -244,7 +249,7 @@ namespace CoffeeKurs.PL.ViewModels
             {
                 _cartService.ClearCart();
                 RefreshCart();
-                LoadProducts();          // чтобы кнопки «В корзину» снова появились
+                LoadProducts();          
                 CurrentView = "Menu";
             });
             LoadAdminProductsCommand = new RelayCommand(_ => LoadAdminProducts());
@@ -254,10 +259,15 @@ namespace CoffeeKurs.PL.ViewModels
                 {
                     _productService.ToggleProductAvailability(p.ProductId);
                     LoadAdminProducts();
-                    LoadProducts(); // обновляем меню клиентов
+                    LoadProducts(); 
                 }
             });
-
+            LoadAdminOrdersCommand = new RelayCommand(_ => LoadAdminOrders());
+            AdvanceOrderStatusCommand = new RelayCommand(param =>
+            {
+                if (param is AdminOrderDto order)
+                    AdvanceOrderStatus(order);
+            });
             DeleteProductCommand = new RelayCommand(param =>
             {
                 if (param is ProductDto p)
@@ -280,9 +290,19 @@ namespace CoffeeKurs.PL.ViewModels
             });
             LoadReportCommand = new RelayCommand(_ => LoadSalesReport());
             ExportReportCommand = new RelayCommand(_ => ExportReportToExcel());
+            ResetOrdersSortCommand = new RelayCommand(_ => ResetOrdersSort());
         }
 
         // ====================== МЕТОДЫ ======================
+        public void ResetOrdersSort()
+        {
+            var view = CollectionViewSource.GetDefaultView(AdminOrders);
+            if (view != null)
+            {
+                view.SortDescriptions.Clear();
+                view.Refresh();
+            }
+        }
         private void LoadSalesReport()
         {
             try
@@ -304,7 +324,38 @@ namespace CoffeeKurs.PL.ViewModels
                 MessageBox.Show("Ошибка загрузки отчёта: " + ex.Message);
             }
         }
+        public void LoadAdminOrders()
+        {
+            try
+            {
+                AdminOrders.Clear();
+                foreach (var order in _orderService.GetAllOrdersForAdmin())
+                    AdminOrders.Add(order);
 
+                ResetOrdersSort();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки заказов: " + ex.Message);
+            }
+        }
+
+        private void AdvanceOrderStatus(AdminOrderDto order)
+        {
+            try
+            {
+                var newStatus = _orderService.AdvanceOrderStatus(order.OrderId);
+                order.Status = newStatus;
+
+                // Если заказ выдан - сортировка
+                if (newStatus == OrderStatusEnum.Completed)
+                    LoadAdminOrders();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при смене статуса: " + ex.Message);
+            }
+        }
         private void ExportReportToExcel()
         {
             try
@@ -418,7 +469,7 @@ namespace CoffeeKurs.PL.ViewModels
                 MessageBox.Show("Ошибка загрузки товаров: " + ex.Message);
             }
         }
-        //-----------------------------------------------
+
         private void AddToCart(ProductDto? product)
         {
             if (product == null) return;
@@ -426,7 +477,7 @@ namespace CoffeeKurs.PL.ViewModels
             product.CanBuy = false;
             RefreshCart();
         }
-        //------------------------------
+
         private void DoLogin()
         {
             if (string.IsNullOrWhiteSpace(LoginInput) || string.IsNullOrWhiteSpace(PasswordInput))
@@ -445,15 +496,18 @@ namespace CoffeeKurs.PL.ViewModels
                 LoadProducts();
                 CurrentView = user.IsAdmin ? "Admin" : "Menu";
                 if (user.IsAdmin)
+                {
                     LoadAdminProducts();
                     LoadSalesReport();
+                    LoadAdminOrders();
+                }
             }
             else
             {
                 MessageBox.Show("Неверный логин или пароль.");
             }
         }
-
+        
         private void Pay()
         {
             if (Cart.Count == 0)
@@ -475,13 +529,13 @@ namespace CoffeeKurs.PL.ViewModels
                 MessageBox.Show($"Заказ №{orderId} успешно оформлен!", "Успех",
                     MessageBoxButton.OK, MessageBoxImage.Information);
 
-                // === ВАЖНО: обновляем данные пользователя из БД ===
+
                 if (CurrentUser != null)
                 {
                     var updatedUser = _authService.GetUserById(CurrentUser.UserId);
                     if (updatedUser != null)
                     {
-                        CurrentUser = updatedUser;   // это обновит все привязки
+                        CurrentUser = updatedUser;   
                     }
                 }
 

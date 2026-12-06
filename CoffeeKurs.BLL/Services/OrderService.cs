@@ -6,6 +6,8 @@ namespace CoffeeKurs.BLL.Services
 {
     public class OrderService
     {
+
+
         public List<OrderHistoryDto> GetOrdersByUser(int userId)
         {
             using var context = new AppDbContext();
@@ -21,9 +23,109 @@ namespace CoffeeKurs.BLL.Services
                     CreatedTime = o.CreatedTime,
                     FinalAmount = o.FinalAmount,
                     Comment = o.Comment ?? "",
-                    StatusName = o.StatusId == 1 ? "Оформлен" : "В обработке" 
+                    Status = (OrderStatusEnum)(o.StatusId ?? 1)
                 })
                 .ToList();
+        }
+
+        public List<AdminOrderDto> GetAllOrdersForAdmin()
+        {
+            using var context = new AppDbContext();
+
+            var orders = context.Orders
+                .Include(o => o.Client)
+                .Include(o => o.OrderProducts)
+                    .ThenInclude(op => op.Product)
+                .Include(o => o.OrderProducts)
+                    .ThenInclude(op => op.OrderItemIngredients)
+                        .ThenInclude(oii => oii.Ingredient)
+                .ToList();
+
+            var result = orders.Select(o =>
+            {
+                var itemsText = o.OrderProducts.Select(op =>
+                {
+                    var prodName = op.Product?.Name ?? "Товар";
+                    var baseStr = $"{prodName} ×{op.Quantity}";
+
+                    var ings = op.OrderItemIngredients
+                        .Where(i => i.Quantity > 0)
+                        .Select(i => $"{i.Ingredient?.Name} ×{i.Quantity}")
+                        .ToList();
+
+                    return ings.Count > 0
+                        ? $"{baseStr} ({string.Join(", ", ings)})"
+                        : baseStr;
+                });
+
+                return new AdminOrderDto
+                {
+                    OrderId = o.OrderId,
+                    ClientName = o.Client != null
+                        ? $"{o.Client.FirstName} {o.Client.LastName}".Trim()
+                        : "Гость",
+                    CreatedDate = o.CreatedDate,
+                    CreatedTime = o.CreatedTime,
+                    FinalAmount = o.FinalAmount,
+                    Comment = o.Comment ?? "",
+                    Status = (OrderStatusEnum)(o.StatusId ?? 1),
+                    Composition = string.Join("; ", itemsText)
+                };
+            })
+
+            .OrderByDescending(x => x.IsActive)
+            .ThenBy(x => x.IsActive ? x.CreatedDate : DateOnly.MaxValue)
+            .ThenBy(x => x.IsActive ? x.CreatedTime : TimeOnly.MaxValue)
+            .ThenByDescending(x => x.CreatedDate)
+            .ThenByDescending(x => x.CreatedTime)
+            .ToList();
+
+
+            var firstUrgent = result.FirstOrDefault(x => x.IsActive);
+            if (firstUrgent != null)
+                firstUrgent.IsUrgent = true;
+
+            return result;
+        }
+
+        public OrderStatusEnum AdvanceOrderStatus(int orderId)
+        {
+            using var context = new AppDbContext();
+            var order = context.Orders.Find(orderId);
+            if (order == null)
+                throw new Exception("Заказ не найден.");
+
+            var currentStatus = (OrderStatusEnum)(order.StatusId ?? 1);
+
+
+            var nextStatus = currentStatus switch
+            {
+                OrderStatusEnum.Created => OrderStatusEnum.Preparing,
+                OrderStatusEnum.Preparing => OrderStatusEnum.Ready,
+                OrderStatusEnum.Ready => OrderStatusEnum.Completed,
+                _ => currentStatus
+            };
+
+            if (nextStatus != currentStatus)
+            {
+                order.StatusId = (int)nextStatus;
+                context.SaveChanges();
+            }
+
+            return nextStatus;
+        }
+
+       
+
+       
+        public void UpdateOrderStatus(int orderId, int newStatusId)
+        {
+            using var context = new AppDbContext();
+            var order = context.Orders.Find(orderId);
+            if (order == null) return;
+
+            order.StatusId = newStatusId;
+            context.SaveChanges();
         }
         public SalesReportDto GetSalesReport()
         {

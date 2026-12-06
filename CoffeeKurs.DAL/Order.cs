@@ -19,6 +19,7 @@ namespace CoffeeKurs.DAL
 
         // Связи
         public User? Client { get; set; }
+        public OrderStatus? Status { get; set; }
         public ICollection<OrderProduct> OrderProducts { get; set; } = new List<OrderProduct>();
     }
 }

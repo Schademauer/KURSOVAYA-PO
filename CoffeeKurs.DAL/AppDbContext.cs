@@ -23,7 +23,7 @@ namespace CoffeeKurs.DAL
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderProduct> OrderProducts { get; set; }
         public DbSet<OrderItemIngredient> OrderItemIngredients { get; set; }
-
+        public DbSet<OrderStatus> OrderStatuses { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             //  ПРОДУКТЫ 
@@ -96,7 +96,13 @@ namespace CoffeeKurs.DAL
             modelBuilder.Entity<OrderItemIngredient>().Property(oii => oii.IngredientId).HasColumnName("ingredient_id");
             modelBuilder.Entity<OrderItemIngredient>().Property(oii => oii.PriceAtPurchase).HasColumnName("price_at_purchase");
             modelBuilder.Entity<OrderItemIngredient>().Property(oii => oii.Quantity).HasColumnName("quantity");
+            // СТАТУСЫ ЗАКАЗОВ
+            modelBuilder.Entity<OrderStatus>().ToTable("ordersstatus");
+            modelBuilder.Entity<OrderStatus>().HasKey(s => s.StatusId);
+            modelBuilder.Entity<OrderStatus>().Property(s => s.StatusId).HasColumnName("status_id");
+            modelBuilder.Entity<OrderStatus>().Property(s => s.Name).HasColumnName("name");
 
+           
             // ===== Точность для денежных полей =====
             modelBuilder.Entity<Product>()
                 .Property(p => p.Price)
@@ -140,6 +146,11 @@ namespace CoffeeKurs.DAL
                 .HasOne(op => op.Product)
                 .WithMany()
                 .HasForeignKey(op => op.ProductId);
+            // Связь Заказ -> Статус
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.Status)
+                .WithMany()
+                .HasForeignKey(o => o.StatusId);
         }
     }
 }

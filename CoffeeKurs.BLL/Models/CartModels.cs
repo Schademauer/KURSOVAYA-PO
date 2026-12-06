@@ -90,5 +90,6 @@ namespace CoffeeKurs.BLL.Models
             }
         }
         public string ImagePath { get; set; } = string.Empty;
+        public bool IsPopular { get; set; }
     }
 }
