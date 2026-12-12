@@ -6,8 +6,6 @@ namespace CoffeeKurs.BLL.Services
 {
     public class OrderService
     {
-
-
         public List<OrderHistoryDto> GetOrdersByUser(int userId)
         {
             using var context = new AppDbContext();

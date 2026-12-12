@@ -604,41 +604,48 @@
                             </DockPanel>
 
                             <!-- ПРАВАЯ ЧАСТЬ: Отчёт -->
+                            <!-- ПРАВАЯ ЧАСТЬ: Отчёт -->
                             <DockPanel Grid.Column="2">
                                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                                     <TextBlock Text="Отчёт по продажам" FontSize="18" FontWeight="SemiBold"
-                                               Foreground="#4A3728" Margin="0,0,0,12"/>
+                   Foreground="#4A3728" Margin="0,0,0,12"/>
 
                                     <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"
-                                            BorderBrush="#EDE0D4" BorderThickness="1">
+                BorderBrush="#EDE0D4" BorderThickness="1">
                                         <StackPanel>
                                             <TextBlock Text="{Binding ReportTotalRevenueText}" FontSize="16"
-                                                       FontWeight="SemiBold" Foreground="#C17F59"/>
+                           FontWeight="SemiBold" Foreground="#C17F59"/>
                                             <TextBlock Text="{Binding ReportOrdersCountText}" FontSize="14"
-                                                       Foreground="#4A3728" Margin="0,6,0,0"/>
+                           Foreground="#4A3728" Margin="0,6,0,0"/>
                                         </StackPanel>
                                     </Border>
 
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <!-- ОДИН ряд из трёх компактных кнопок -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                         <Button Content="Обновить отчёт" Style="{StaticResource SecondaryButton}"
-                                                Margin="0,0,10,0" Command="{Binding LoadReportCommand}"/>
+                    Padding="12,8" Margin="0,0,8,0" Command="{Binding LoadReportCommand}"/>
                                         <Button Content="Экспорт в Excel" Style="{StaticResource PrimaryButton}"
-                                                Command="{Binding ExportReportCommand}"/>
+                    Padding="12,8" Margin="0,0,8,0" Command="{Binding ExportReportCommand}"/>
+                                        <Button Content="Диаграмма" Style="{StaticResource SecondaryButton}"
+                    Padding="12,8" Command="{Binding ShowReportChartCommand}"/>
                                     </StackPanel>
                                 </StackPanel>
 
+                                <!-- Таблица отчёта (занимает всё оставшееся место снизу) -->
                                 <DataGrid ItemsSource="{Binding ReportProducts}"
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          CanUserAddRows="False"
-                                          HeadersVisibility="Column"
-                                          GridLinesVisibility="Horizontal"
-                                          BorderThickness="1"
-                                          BorderBrush="#EDE0D4"
-                                          FontSize="13">
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              CanUserAddRows="False"
+              HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal"
+              BorderThickness="1"
+              BorderBrush="#EDE0D4"
+              FontSize="13"
+              RowBackground="White"
+              AlternatingRowBackground="#F8F1E9">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Продукт" Binding="{Binding ProductName}" Width="*"/>
-                                        <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="70"/>
+                                        <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="75"/>
                                         <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:0} ₽}" Width="90"/>
                                     </DataGrid.Columns>
                                 </DataGrid>

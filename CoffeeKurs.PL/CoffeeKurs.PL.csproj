@@ -68,6 +68,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="OxyPlot.Wpf" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CoffeeKurs.BLL\CoffeeKurs.BLL.csproj" />
   </ItemGroup>
 

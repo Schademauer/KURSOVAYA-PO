@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Input;
 namespace CoffeeKurs.PL.ViewModels
 {
     public class MainWindowViewModel : ViewModelBase
@@ -146,6 +147,7 @@ namespace CoffeeKurs.PL.ViewModels
 
         public RelayCommand LoadReportCommand { get; }
         public RelayCommand ExportReportCommand { get; }
+        public ICommand ShowReportChartCommand { get; }
 
         // ====================== КОМАНДЫ ======================
         public RelayCommand ShowLoginViewCommand { get; }
@@ -179,7 +181,7 @@ namespace CoffeeKurs.PL.ViewModels
         public MainWindowViewModel()
         {
             LoadProducts();
-
+            ShowReportChartCommand = new RelayCommand(_ => ShowReportChart());
             ShowProfileCommand = new RelayCommand(_ => ShowProfile(), _ => CurrentUser != null);
             ShowLoginViewCommand = new RelayCommand(_ => CurrentView = "Login");
             ShowMenuViewCommand = new RelayCommand(_ => { LoadProducts(); CurrentView = "Menu"; });
@@ -294,6 +296,21 @@ namespace CoffeeKurs.PL.ViewModels
         }
 
         // ====================== МЕТОДЫ ======================
+        private void ShowReportChart()
+        {
+            if (ReportProducts == null || ReportProducts.Count == 0)
+            {
+                MessageBox.Show("Нет данных для построения диаграммы. Сначала обновите отчёт.",
+                                "Диаграмма", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var chartWindow = new ReportChartWindow(ReportProducts)
+            {
+                Owner = Application.Current.MainWindow
+            };
+            chartWindow.ShowDialog();
+        }
         public void ResetOrdersSort()
         {
             var view = CollectionViewSource.GetDefaultView(AdminOrders);

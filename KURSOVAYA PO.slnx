@@ -2,4 +2,5 @@
   <Project Path="CoffeeKurs.BLL/CoffeeKurs.BLL.csproj" />
   <Project Path="CoffeeKurs.DAL/CoffeeKurs.DAL.csproj" />
   <Project Path="CoffeeKurs.PL/CoffeeKurs.PL.csproj" />
+  <Project Path="CoffeeKurs.Tests/CoffeeKurs.Tests.csproj" Id="6c1b9104-2579-4090-bf38-4fb349ab6740" />
 </Solution>
