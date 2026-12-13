@@ -18,7 +18,7 @@ namespace CoffeeKurs.Tests
             _cartService = new CartService();
         }
 
-        //Расчёт суммы пустой корзины
+
         [Test]
         public void GetCartTotal_EmptyCart_ReturnsZero()
         {
@@ -29,7 +29,7 @@ namespace CoffeeKurs.Tests
             Assert.That(total, Is.EqualTo(0m));
         }
 
-        //Расчёт стоимости нескольких напитков с добавками и количеством
+
         [Test]
         public void GetCartTotal_MultipleItemsWithIngredients_ReturnsCorrectSum()
         {
@@ -54,7 +54,7 @@ namespace CoffeeKurs.Tests
             Assert.That(total, Is.EqualTo(620m));
         }
 
-        //Проверка максимального списания бонусов (ограничение суммой заказа)
+
         [Test]
         public void GetMaxAvailableBonus_UserHasMoreBonusesThanTotal_CapsAtOrderTotal()
         {
@@ -68,7 +68,7 @@ namespace CoffeeKurs.Tests
             Assert.That(bonusToUse, Is.EqualTo(250));
         }
 
-        //Проверка списания бонусов, когда у клиента меньше бонусов, чем сумма заказа
+
         [Test]
         public void GetMaxAvailableBonus_UserHasLessBonusesThanTotal_ReturnsAllUserBonuses()
         {
@@ -82,7 +82,7 @@ namespace CoffeeKurs.Tests
             Assert.That(bonusToUse, Is.EqualTo(80));
         }
 
-        //Проверка русского названия статуса в истории заказов клиента
+
         [Test]
         public void OrderHistoryDto_StatusReady_ReturnsRussianStatusName()
         {
