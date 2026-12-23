@@ -540,130 +540,124 @@
             <TabControl Grid.Row="1" Margin="20" Background="#F8F1E9" BorderBrush="#EDE0D4">
 
                 <!-- ВКЛАДКА 1: МЕНЮ И ОТЧЁТЫ -->
-                <TabItem Header="Меню и отчёты" FontSize="15" Padding="14,8">
+                <!-- ВКЛАДКА 1: ОТЧЁТЫ -->
+                <TabItem Header="Отчёты" FontSize="15" Padding="14,8">
+                    <Grid Margin="15">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock Text="Отчёт по продажам" FontSize="18" FontWeight="SemiBold"
+                       Foreground="#4A3728" Margin="0,0,0,12"/>
+
+                            <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"
+                    BorderBrush="#EDE0D4" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ReportTotalRevenueText}" FontSize="16"
+                               FontWeight="SemiBold" Foreground="#C17F59"/>
+                                    <TextBlock Text="{Binding ReportOrdersCountText}" FontSize="14"
+                               Foreground="#4A3728" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Обновить отчёт" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,10,0" Command="{Binding LoadReportCommand}"/>
+                                <Button Content="Экспорт в Excel" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding ExportReportCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding ReportProducts}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  BorderThickness="1"
+                  BorderBrush="#EDE0D4"
+                  FontSize="13"
+                  RowBackground="White"
+                  AlternatingRowBackground="#F8F1E9">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Продукт" Binding="{Binding ProductName}" Width="*"/>
+                                <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="90"/>
+                                <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:0} ₽}" Width="110"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ МЕНЮ -->
+                <TabItem Header="Меню" FontSize="15" Padding="14,8">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <Grid Grid.Row="0" Margin="15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.3*"/>
-                                <ColumnDefinition Width="25"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Row="0" Margin="15">
+                            <TextBlock DockPanel.Dock="Top" Text="Управление меню"
+                       FontSize="18" FontWeight="SemiBold"
+                       Foreground="#4A3728" Margin="0,0,0,12"/>
 
-                            <!-- ЛЕВАЯ ЧАСТЬ: Управление меню -->
-                            <DockPanel Grid.Column="0">
-                                <TextBlock DockPanel.Dock="Top" Text="Управление меню"
-                                           FontSize="18" FontWeight="SemiBold"
-                                           Foreground="#4A3728" Margin="0,0,0,12"/>
+                            <DataGrid ItemsSource="{Binding AdminProducts}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="1"
+                      BorderBrush="#EDE0D4"
+                      FontSize="13"
+                      RowBackground="White"
+                      AlternatingRowBackground="#F8F1E9"
+                      SelectionMode="Single">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding ProductId}" Width="50"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="180"/>
+                                    <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:0} ₽}" Width="90"/>
+                                    <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                                    <DataGridTextColumn Header="Доступен" Binding="{Binding CanBuy}" Width="90"/>
 
-                                <DataGrid ItemsSource="{Binding AdminProducts}"
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          CanUserAddRows="False"
-                                          CanUserDeleteRows="False"
-                                          HeadersVisibility="Column"
-                                          GridLinesVisibility="Horizontal"
-                                          BorderThickness="1"
-                                          BorderBrush="#EDE0D4"
-                                          FontSize="13"
-                                          RowBackground="White"
-                                          AlternatingRowBackground="#F8F1E9"
-                                          SelectionMode="Single">
+                                    <DataGridTemplateColumn Header="Действия" Width="260">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Content="Изменить" Margin="0,0,5,0" Padding="7,3" FontSize="12"
+                                            Command="{Binding DataContext.EditProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"/>
+                                                    <Button Content="Доступность" Margin="0,0,5,0" Padding="7,3" FontSize="12"
+                                            Command="{Binding DataContext.ToggleAvailabilityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"/>
+                                                    <Button Content="Удалить" Padding="7,3" FontSize="12"
+                                            Background="#C17F59" Foreground="White"
+                                            Command="{Binding DataContext.DeleteProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
 
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="ID" Binding="{Binding ProductId}" Width="50"/>
-                                        <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="160"/>
-                                        <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:0} ₽}" Width="80"/>
-                                        <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
-                                        <DataGridTextColumn Header="Доступен" Binding="{Binding CanBuy}" Width="80"/>
-
-                                        <DataGridTemplateColumn Header="Действия" Width="260">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                        <Button Content="Изменить" Margin="0,0,5,0" Padding="7,3" FontSize="12"
-                                                                Command="{Binding DataContext.EditProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                CommandParameter="{Binding}"/>
-                                                        <Button Content="Доступность" Margin="0,0,5,0" Padding="7,3" FontSize="12"
-                                                                Command="{Binding DataContext.ToggleAvailabilityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                CommandParameter="{Binding}"/>
-                                                        <Button Content="Удалить" Padding="7,3" FontSize="12"
-                                                                Background="#C17F59" Foreground="White"
-                                                                Command="{Binding DataContext.DeleteProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                CommandParameter="{Binding}"/>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </DockPanel>
-
-                            <!-- ПРАВАЯ ЧАСТЬ: Отчёт -->
-                            <!-- ПРАВАЯ ЧАСТЬ: Отчёт -->
-                            <DockPanel Grid.Column="2">
-                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                                    <TextBlock Text="Отчёт по продажам" FontSize="18" FontWeight="SemiBold"
-                   Foreground="#4A3728" Margin="0,0,0,12"/>
-
-                                    <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"
-                BorderBrush="#EDE0D4" BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding ReportTotalRevenueText}" FontSize="16"
-                           FontWeight="SemiBold" Foreground="#C17F59"/>
-                                            <TextBlock Text="{Binding ReportOrdersCountText}" FontSize="14"
-                           Foreground="#4A3728" Margin="0,6,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- ОДИН ряд из трёх компактных кнопок -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                        <Button Content="Обновить отчёт" Style="{StaticResource SecondaryButton}"
-                    Padding="12,8" Margin="0,0,8,0" Command="{Binding LoadReportCommand}"/>
-                                        <Button Content="Экспорт в Excel" Style="{StaticResource PrimaryButton}"
-                    Padding="12,8" Margin="0,0,8,0" Command="{Binding ExportReportCommand}"/>
-                                        <Button Content="Диаграмма" Style="{StaticResource SecondaryButton}"
-                    Padding="12,8" Command="{Binding ShowReportChartCommand}"/>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Таблица отчёта (занимает всё оставшееся место снизу) -->
-                                <DataGrid ItemsSource="{Binding ReportProducts}"
-              AutoGenerateColumns="False"
-              IsReadOnly="True"
-              CanUserAddRows="False"
-              HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal"
-              BorderThickness="1"
-              BorderBrush="#EDE0D4"
-              FontSize="13"
-              RowBackground="White"
-              AlternatingRowBackground="#F8F1E9">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Продукт" Binding="{Binding ProductName}" Width="*"/>
-                                        <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="75"/>
-                                        <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:0} ₽}" Width="90"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </DockPanel>
-                        </Grid>
-
-                        <!-- Нижняя панель -->
                         <Border Grid.Row="1" Background="White" Padding="20,12" BorderBrush="#EDE0D4" BorderThickness="0,1,0,0">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="+ Добавить продукт" Style="{StaticResource PrimaryButton}"
-                                        Margin="0,0,12,0" Width="180"
-                                        Command="{Binding AddProductCommand}"/>
+                        Margin="0,0,12,0" Width="180"
+                        Command="{Binding AddProductCommand}"/>
                                 <Button Content="Обновить список" Style="{StaticResource SecondaryButton}"
-                                        Command="{Binding LoadAdminProductsCommand}"/>
+                        Command="{Binding LoadAdminProductsCommand}"/>
                             </StackPanel>
                         </Border>
                     </Grid>
                 </TabItem>
+
 
                 <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ ЗАКАЗАМИ -->
                 <TabItem Header="Заказы" FontSize="15" Padding="14,8">
