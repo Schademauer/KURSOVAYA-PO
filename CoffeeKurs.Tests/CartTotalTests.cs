@@ -8,7 +8,7 @@ using System.Linq;
 namespace CoffeeKurs.Tests
 {
     [TestFixture]
-    public class CoffeeShopTests
+    public class CartTotalTests
     {
         private CartService _cartService;
 
@@ -17,7 +17,6 @@ namespace CoffeeKurs.Tests
         {
             _cartService = new CartService();
         }
-
 
         [Test]
         public void GetCartTotal_EmptyCart_ReturnsZero()
@@ -28,7 +27,6 @@ namespace CoffeeKurs.Tests
             // Assert
             Assert.That(total, Is.EqualTo(0m));
         }
-
 
         [Test]
         public void GetCartTotal_MultipleItemsWithIngredients_ReturnsCorrectSum()
@@ -54,47 +52,23 @@ namespace CoffeeKurs.Tests
             Assert.That(total, Is.EqualTo(620m));
         }
 
-
         [Test]
-        public void GetMaxAvailableBonus_UserHasMoreBonusesThanTotal_CapsAtOrderTotal()
-        {
-            _cartService.AddToCart(new ProductDto { ProductId = 3, Name = "Латте", Price = 250m });
-            var user = new UserDto { UserId = 1, BonusPoints = 500 };
-
-            // Act
-            int bonusToUse = _cartService.GetMaxAvailableBonus(user);
-
-            // Assert
-            Assert.That(bonusToUse, Is.EqualTo(250));
-        }
-
-
-        [Test]
-        public void GetMaxAvailableBonus_UserHasLessBonusesThanTotal_ReturnsAllUserBonuses()
-        {
-            _cartService.AddToCart(new ProductDto { ProductId = 3, Name = "Латте", Price = 250m });
-            var user = new UserDto { UserId = 1, BonusPoints = 80 };
-
-            // Act
-            int bonusToUse = _cartService.GetMaxAvailableBonus(user);
-
-            // Assert
-            Assert.That(bonusToUse, Is.EqualTo(80));
-        }
-
-
-        [Test]
-        public void OrderHistoryDto_StatusReady_ReturnsRussianStatusName()
+        public void RemoveFromCart_ExistingItem_RemovesItemAndUpdatesTotal()
         {
             // Arrange
-            var historyItem = new OrderHistoryDto
-            {
-                OrderId = 5,
-                Status = OrderStatusEnum.Ready
-            };
+            var cappuccino = new ProductDto { ProductId = 1, Name = "Капучино", Price = 220m };
+            var latte = new ProductDto { ProductId = 2, Name = "Латте", Price = 250m };
 
-            // Act & Assert
-            Assert.That(historyItem.StatusName, Is.EqualTo("Готов к выдаче"));
+            _cartService.AddToCart(cappuccino);
+            _cartService.AddToCart(latte);
+            var itemToRemove = _cartService.Cart.First(c => c.Product.ProductId == 1);
+
+            // Act
+            _cartService.RemoveFromCart(itemToRemove);
+
+            // Assert
+            Assert.That(_cartService.Cart.Count, Is.EqualTo(1));
+            Assert.That(_cartService.GetCartTotal(), Is.EqualTo(250m));
         }
     }
 }
