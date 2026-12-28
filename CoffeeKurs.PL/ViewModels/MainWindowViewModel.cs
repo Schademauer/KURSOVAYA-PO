@@ -55,7 +55,6 @@ namespace CoffeeKurs.PL.ViewModels
                     UpdateBonusValues();
             }
         }
-
         public int AvailableBonuses => CurrentUser?.BonusPoints ?? 0;
 
         private int _bonusToUse;
@@ -144,6 +143,7 @@ namespace CoffeeKurs.PL.ViewModels
 
         public string ReportTotalRevenueText => $"Общая выручка: {ReportTotalRevenue:0} ₽";
         public string ReportOrdersCountText => $"Количество заказов: {ReportOrdersCount}";
+        public RelayCommand CancelOrderHistoryCommand { get; }
 
         public RelayCommand LoadReportCommand { get; }
         public RelayCommand ExportReportCommand { get; }
@@ -196,7 +196,11 @@ namespace CoffeeKurs.PL.ViewModels
                 UpdateBonusValues();
                 CurrentView = "Payment";
             });
-
+            CancelOrderHistoryCommand = new RelayCommand(param =>
+            {
+                if (param is OrderHistoryDto order)
+                    CancelUserOrder(order);
+            });
             LogoutCommand = new RelayCommand(_ =>
             {
                 CurrentUser = null;
@@ -296,6 +300,39 @@ namespace CoffeeKurs.PL.ViewModels
         }
 
         // ====================== МЕТОДЫ ======================
+        private void CancelUserOrder(OrderHistoryDto order)
+        {
+            if (CurrentUser == null) return;
+
+            var confirm = MessageBox.Show(
+                $"Отменить заказ №{order.OrderId}?",
+                "Подтверждение отмены",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            try
+            {
+                _orderService.CancelOrder(order.OrderId, CurrentUser.UserId);
+
+                var updatedUser = _authService.GetUserById(CurrentUser.UserId);
+                if (updatedUser != null)
+                {
+                    CurrentUser = updatedUser;
+                    ProfileBonusPoints = updatedUser.BonusPoints;
+                }
+
+                LoadOrderHistory();
+                MessageBox.Show($"Заказ №{order.OrderId} отменён.", "Готово",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось отменить заказ:\n" + ex.Message, "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
         private void ShowReportChart()
         {
             if (ReportProducts == null || ReportProducts.Count == 0)

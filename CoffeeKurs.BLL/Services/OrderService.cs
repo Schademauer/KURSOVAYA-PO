@@ -25,7 +25,29 @@ namespace CoffeeKurs.BLL.Services
                 })
                 .ToList();
         }
+        public void CancelOrder(int orderId, int userId)
+        {
+            using var context = new AppDbContext();
+            using var transaction = context.Database.BeginTransaction();
 
+            var order = context.Orders.FirstOrDefault(o => o.OrderId == orderId && o.ClientId == userId);
+            if (order == null)
+                throw new InvalidOperationException("Заказ не найден.");
+
+            if (order.StatusId != (int)OrderStatusEnum.Created)
+                throw new InvalidOperationException("Отменить можно только заказ в статусе «Оформлен».");
+
+            order.StatusId = (int)OrderStatusEnum.Cancelled;
+
+            var user = context.Users.FirstOrDefault(u => u.UserId == userId);
+            if (user != null)
+            {
+                user.BonusPoints = Math.Max(0, user.BonusPoints + order.BonusPointsUsed - order.BonusPointsEarned);
+            }
+
+            context.SaveChanges();
+            transaction.Commit();
+        }
         public List<AdminOrderDto> GetAllOrdersForAdmin()
         {
             using var context = new AppDbContext();
@@ -165,14 +187,19 @@ namespace CoffeeKurs.BLL.Services
             {
                 decimal totalAmount = cart.Sum(c => c.TotalPrice);
                 totalAmount = Math.Round(totalAmount, 2);
+
                 int actualBonusUsed = 0;
                 User? dbUser = null;
 
-                if (currentUser != null && bonusPointsToUse > 0)
+                if (currentUser != null)
                 {
                     dbUser = context.Users.Find(currentUser.UserId);
-                    if (dbUser != null && dbUser.BonusPoints >= bonusPointsToUse)
+
+                    if (dbUser != null && bonusPointsToUse > 0)
                     {
+                        if (dbUser.BonusPoints < bonusPointsToUse)
+                            throw new InvalidOperationException("Недостаточно бонусных баллов для списания.");
+
                         actualBonusUsed = bonusPointsToUse;
                         dbUser.BonusPoints -= actualBonusUsed;
                     }
@@ -224,7 +251,7 @@ namespace CoffeeKurs.BLL.Services
                     }
                 }
 
-                if (currentUser != null && dbUser != null)
+                if (dbUser != null)
                 {
                     int earned = (int)(finalAmount * 0.10m);
                     dbUser.BonusPoints += earned;

@@ -539,7 +539,6 @@
             <!-- Вкладки администратора -->
             <TabControl Grid.Row="1" Margin="20" Background="#F8F1E9" BorderBrush="#EDE0D4">
 
-                <!-- ВКЛАДКА 1: МЕНЮ И ОТЧЁТЫ -->
                 <!-- ВКЛАДКА 1: ОТЧЁТЫ -->
                 <TabItem Header="Отчёты" FontSize="15" Padding="14,8">
                     <Grid Margin="15">
@@ -566,7 +565,9 @@
                                 <Button Content="Обновить отчёт" Style="{StaticResource SecondaryButton}"
                         Margin="0,0,10,0" Command="{Binding LoadReportCommand}"/>
                                 <Button Content="Экспорт в Excel" Style="{StaticResource PrimaryButton}"
-                        Command="{Binding ExportReportCommand}"/>
+                        Margin="0,0,10,0" Command="{Binding ExportReportCommand}"/>
+                                <Button Content="Диаграмма" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ShowReportChartCommand}"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -904,6 +905,18 @@
                                 <DataGridTextColumn Header="Комментарий"
                                                     Binding="{Binding Comment}"
                                                     Width="*"/>
+                                <DataGridTemplateColumn Header="Действия" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Отменить"
+                                                Padding="10,4"
+                                                FontSize="12"
+                                                IsEnabled="{Binding CanCancel}"
+                                                Command="{Binding DataContext.CancelOrderHistoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"/>      
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>

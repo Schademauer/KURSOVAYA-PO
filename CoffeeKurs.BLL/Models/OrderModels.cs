@@ -12,6 +12,7 @@ namespace CoffeeKurs.BLL.Models
         public decimal FinalAmount { get; set; }
         public OrderStatusEnum Status { get; set; }
         public string Comment { get; set; } = string.Empty;
+        public bool CanCancel => Status == OrderStatusEnum.Created;
 
         public string DateText => $"{CreatedDate:dd.MM.yyyy} {CreatedTime:HH:mm}";
 
